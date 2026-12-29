@@ -100,6 +100,64 @@ bool CCSBot::ShouldInvestigateNoise(float *retNoiseDist)
 	return false;
 }
 
+// Share an enemy sighting with the two closest teammates that are not already fighting
+void CCSBot::ReportContact(CBasePlayer *enemy)
+{
+	// gpGlobals->time restarts on map change, so ignore stale timestamps far in the future
+	if (gpGlobals->time < m_nextContactReport && m_nextContactReport - gpGlobals->time < 5.0f)
+		return;
+
+	m_nextContactReport = gpGlobals->time + 2.0f;
+
+	CNavArea *area = TheNavAreaGrid.GetNearestNavArea(&enemy->pev->origin);
+	if (!area)
+		return;
+
+	CCSBot *helper[2] = { nullptr, nullptr };
+	float range[2] = { 2500.0f, 2500.0f };
+
+	for (int i = 1; i <= gpGlobals->maxClients; i++)
+	{
+		CBasePlayer *pPlayer = UTIL_PlayerByIndex(i);
+
+		if (!pPlayer || pPlayer == this || !pPlayer->IsBot() || !pPlayer->IsAlive() || pPlayer->m_iTeam != m_iTeam)
+			continue;
+
+		CCSBot *bot = static_cast<CCSBot *>(pPlayer);
+
+		// do not overwrite gunfire or other urgent noises
+		if (bot->IsAttacking() || (bot->IsNoiseHeard() && bot->m_noisePriority > PRIORITY_MEDIUM))
+			continue;
+
+		float dist = (bot->pev->origin - enemy->pev->origin).Length();
+
+		if (dist < range[0])
+		{
+			helper[1] = helper[0];
+			range[1] = range[0];
+			helper[0] = bot;
+			range[0] = dist;
+		}
+		else if (dist < range[1])
+		{
+			helper[1] = bot;
+			range[1] = dist;
+		}
+	}
+
+	for (CCSBot *bot : helper)
+	{
+		if (!bot)
+			continue;
+
+		bot->m_noisePosition = enemy->pev->origin;
+		bot->m_noiseArea = area;
+		bot->m_noisePriority = PRIORITY_MEDIUM;
+		bot->m_noiseTimestamp = gpGlobals->time;
+		bot->m_isNoiseTravelRangeChecked = false;
+	}
+}
+
 // Return true if we hear nearby threatening enemy gunfire within given range
 // -1 == infinite range
 bool CCSBot::CanHearNearbyEnemyGunfire(float range) const

@@ -478,6 +478,8 @@ public:
 	// listening for noises
 	bool IsNoiseHeard() const;									// return true if we have heard a noise
 	bool ShouldInvestigateNoise(float *retNoiseDist = nullptr);
+	void ReportContact(CBasePlayer *enemy);					// tell free teammates where we saw an enemy
+	float m_nextContactReport = 0.0f;
 	void InvestigateNoise();									// investigate recent enemy noise
 	const Vector *GetNoisePosition() const;						// return position of last heard noise, or NULL if none heard
 	CNavArea *GetNoiseArea() const;								// return area where noise was heard

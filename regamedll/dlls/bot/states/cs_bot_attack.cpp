@@ -191,7 +191,10 @@ void AttackState::OnUpdate(CCSBot *me)
 		// If we are outnumbered, retreat.
 		bool isPinnedDown = (gpGlobals->time > m_pinnedDownTimestamp);
 
-		if (isPinnedDown ||
+		// badly hurt bots fall back unless they are very aggressive
+		bool isBadlyHurt = (me->pev->health < 35.0f && me->GetProfile()->GetAggression() < 0.9f);
+
+		if (isPinnedDown || isBadlyHurt ||
 			(me->IsOutnumbered() && m_isCoward) ||
 			(me->OutnumberedCount() >= 2 && me->GetProfile()->GetAggression() < 1.0f))
 		{

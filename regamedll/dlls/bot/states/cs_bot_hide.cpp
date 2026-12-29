@@ -37,7 +37,7 @@ void HideState::OnEnter(CCSBot *me)
 	// if duration is "infinite", set it to a reasonably long time to prevent infinite camping
 	if (m_duration < 0.0f)
 	{
-		m_duration = RANDOM_FLOAT(30.0f, 60.0f);
+		m_duration = RANDOM_FLOAT(15.0f, 25.0f);
 	}
 
 	// decide whether to "ambush" or not - never set to false so as not to override external setting

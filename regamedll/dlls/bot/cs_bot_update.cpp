@@ -424,6 +424,7 @@ void CCSBot::Update()
 		}
 
 		TheCSBots()->SetLastSeenEnemyTimestamp();
+		ReportContact(threat);
 	}
 
 	// Validate existing enemy, if any
